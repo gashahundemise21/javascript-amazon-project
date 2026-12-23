@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Commerce</title>
+    <meta name="description" content="Clothing, shoes, kitchen and home essentials in one store.">
+    <meta name="theme-color" content="#ffc93c">
+    <link rel="icon" href="images/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="styles/main.css">
+    <script type="module" src="scripts/home.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header js-header"></header>
+    <noscript><p class="wrap notice">This store needs JavaScript to show products and your cart.</p></noscript>
+
+    <main id="main" tabindex="-1">
+      <section class="hero js-hero">
+        <div class="wrap hero-inner">
+          <div class="hero-text">
+            <h1>Everyday basics for your home and wardrobe</h1>
+            <p>Clothing, kitchen and bath essentials, with free standard delivery on every order.</p>
+            <a class="button button-dark" href="#products">Shop all products</a>
+          </div>
+          <div class="hero-picture">
+            <a class="hero-hoodie" href="product.html?id=bc2847e9-5323-403f-b7cf-57fde044a955"><img src="images/products/men-cozy-fleece-zip-up-hoodie-red.jpg" alt="Red zip-up hoodie"></a>
+            <a class="hero-bowls" href="product.html?id=36c64692-677f-4f58-b5ec-0dc2cf109e27"><img src="images/products/floral-mixing-bowl-set.jpg" alt="Floral mixing bowls with lids"></a>
+            <a class="hero-hat" href="product.html?id=a82c6bac-3067-4e68-a5ba-d827ac0be010"><img src="images/products/straw-sunhat.webp" alt="Straw sun hat"></a>
+            <a class="hero-shoe" href="product.html?id=1c079479-8586-494f-ab53-219325432536"><img src="images/products/men-athletic-shoes-green.jpg" alt="Green athletic sneaker"></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" id="products">
+        <div class="list-head">
+          <div>
+            <h2 class="js-list-title">All products</h2>
+            <p class="muted js-list-count" role="status"></p>
+          </div>
+          <label class="sort">Sort by
+            <select id="sort" class="js-sort">
+              <option value="">Featured</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </label>
+        </div>
+        <nav class="chips js-chips" aria-label="Filter by category"></nav>
+        <div class="product-grid js-product-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer js-footer"></footer>
+  </body>
+</html>
