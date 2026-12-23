@@ -1,0 +1,11 @@
+{
+  "name": "commerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A modern storefront in plain HTML, CSS and JavaScript modules.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 5500",
+    "test": "node --test"
+  }
+}

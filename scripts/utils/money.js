@@ -1,3 +1,5 @@
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 export function formatCurrency(priceCents) {
-  return `$${(priceCents / 100).toFixed(2)}`;
+  return dollars.format(priceCents / 100);
 }

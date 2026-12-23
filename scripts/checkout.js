@@ -1,102 +1,72 @@
-import {cart, removeFromCart} from '../data/cart.js';
-import{products} from '../data/products.js';
-import {formatCurrency} from './utils/money.js';
-let cartSummaryHTML = [];
-cart.forEach((cartItem)=>{
-    const productId = cartItem.productId;
-    let machingProduct;
-    products.forEach((product)=>{{
-        if (product.id === productId){
-            machingProduct = product;
-        }}
-    });
-    cartSummaryHTML +=
-   `
-     <div class="cart-item-container js-cart-item-container-${machingProduct.id}">
-            <div class="delivery-date">
-              Delivery date: Tuesday, June 21
-            </div>
+import { getCart, getCartQuantity, getTotals, lineKey, updateLine } from '../data/cart.js';
+import { deliveryOptions, getDeliveryDate } from '../data/deliveryOptions.js';
+import { placeOrder } from '../data/orders.js';
+import { load, save } from '../data/storage.js';
+import { setupLayout, render, cartLineHTML, handleCartLines, emptyState } from './utils/layout.js';
+import { formatCurrency } from './utils/money.js';
+import { escapeHTML, formatDay, plural } from './utils/format.js';
 
-            <div class="cart-item-details-grid">
-              <img class="product-image"
-                src="${machingProduct.image}">
+setupLayout();
 
-              <div class="cart-item-details">
-                <div class="product-name">
-                  ${machingProduct.name}    
-                </div>
-                <div class="product-price">
-                  ${formatCurrency(machingProduct.priceCents)}
-                </div>
-                <div class="product-quantity">
-                  <span>
-                    Quantity: <span class="quantity-label">${cartItem.quantity}</span>
-                  </span>
-                  <span class="update-quantity-link link-primary">
-                    Update
-                  </span>
-                  <span class="delete-quantity-link link-primary js-delete-link" data-product-id="${machingProduct.id}">
-                    Delete
-                  </span>
-                </div>
-              </div>
+const find = (selector) => document.querySelector(selector);
+const summary = find('.js-order-summary');
+const form = find('.js-address');
 
-              <div class="delivery-options">
-                <div class="delivery-options-title">
-                  Choose a delivery option:
-                </div>
-                <div class="delivery-option">
-                  <input type="radio" checked
-                    class="delivery-option-input"
-                    name="delivery-option-${machingProduct.id}">
-                  <div>
-                    <div class="delivery-option-date">
-                      Tuesday, June 21
-                    </div>
-                    <div class="delivery-option-price">
-                      FREE Shipping
-                    </div>
-                  </div>
-                </div>
-                <div class="delivery-option">
-                  <input type="radio"
-                    class="delivery-option-input"
-                    name="delivery-option-${machingProduct.id}">
-                  <div>
-                    <div class="delivery-option-date">
-                      Wednesday, June 15
-                    </div>
-                    <div class="delivery-option-price">
-                      $4.99 - Shipping
-                    </div>
-                  </div>
-                </div>
-                <div class="delivery-option">
-                  <input type="radio"
-                    class="delivery-option-input"
-                    name="delivery-option-${machingProduct.id}">
-                  <div>
-                    <div class="delivery-option-date">
-                      Monday, June 13
-                    </div>
-                    <div class="delivery-option-price">
-                      $9.99 - Shipping
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-   `
-   document.querySelector('.js-order-summary')
-   .innerHTML = cartSummaryHTML;
+function deliveryHTML(line) {
+  const key = escapeHTML(lineKey(line));
+  return `
+    <fieldset class="delivery">
+      <legend class="visually-hidden">Delivery option</legend>
+      ${deliveryOptions.map((option) => `
+        <label>
+          <input type="radio" class="js-delivery" id="delivery-${key}-${option.id}" name="delivery-${key}" value="${option.id}" ${option.id === line.deliveryOptionId ? 'checked' : ''}>
+          <span><strong>${formatDay(getDeliveryDate(option))}</strong><br>${option.name}, ${option.priceCents ? formatCurrency(option.priceCents) : 'free'}</span>
+        </label>`).join('')}
+    </fieldset>`;
+}
+
+function renderPage() {
+  const cart = getCart();
+  find('.js-checkout').hidden = !cart.length;
+  find('.js-empty').hidden = cart.length > 0;
+  if (!cart.length) {
+    find('.js-empty').innerHTML = emptyState('Your cart is empty', 'Add something to your cart and it will show up here.');
+    return;
+  }
+  const totals = getTotals(cart);
+  render(summary, cart.map((line) => cartLineHTML(line, 'checkout', deliveryHTML(line))).join(''));
+  find('.js-payment-summary').innerHTML = `
+    <div><dt>${plural(getCartQuantity(cart), 'item')}</dt><dd>${formatCurrency(totals.itemsCents)}</dd></div>
+    <div><dt>Delivery</dt><dd>${totals.shippingCents ? formatCurrency(totals.shippingCents) : 'Free'}</dd></div>
+    <div><dt>Estimated tax (10%)</dt><dd>${formatCurrency(totals.taxCents)}</dd></div>
+    <div class="total"><dt>Total</dt><dd>${formatCurrency(totals.totalCents)}</dd></div>`;
+}
+
+summary.tabIndex = -1;
+handleCartLines(summary);
+summary.addEventListener('change', (event) => {
+  if (event.target.matches('.js-delivery')) {
+    updateLine(event.target.closest('[data-key]').dataset.key, { deliveryOptionId: event.target.value });
+  }
 });
-document.querySelectorAll('.js-delete-link')
- .forEach((link)=>{
-    link.addEventListener('click', () =>{
-       const productId = link.dataset.productId;
-       removeFromCart(productId);
-       const  container = document.querySelector(`.js-cart-item-container-${productId}`);
-       container.remove();
-    });
- });
+window.addEventListener('cartchange', renderPage);
+
+for (const [name, value] of Object.entries(load('address', {}))) {
+  if (form.elements[name]) form.elements[name].value = value;
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const address = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
+  const blank = Object.keys(address).find((name) => !address[name]);
+  if (blank) {
+    form.elements[blank].value = '';
+    form.reportValidity();
+    return;
+  }
+  save('address', address);
+  const order = placeOrder(address);
+  if (order) location.replace(`orders.html?placed=${order.id}`);
+});
+
+renderPage();
